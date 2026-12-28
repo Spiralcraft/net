@@ -12,6 +12,9 @@
     <sse:SseTest
       xmlns:sse="class:/spiralcraft/net/http/client/sse/test/"
     />
+    <ht:MultipartFileTest
+      xmlns:ht="class:/spiralcraft/net/http/test/"
+    />
     <hct:ExchangeTest
       xmlns:hct="class:/spiralcraft/net/http/client/test/"
     />

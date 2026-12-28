@@ -1,0 +1,40 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/net/http/test/"
+  >
+  <name>spiralcraft.net.http temporary files of an upload
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <sequence>
+    <test:Assertion>
+      <name>a complete upload has its file until the map is cleared
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@complete()
+      </subjectX>
+      <testX>.equals("8 bytes, deleted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one without its end mark leaves no file
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@brokenOff(0)
+      </subjectX>
+      <testX>.equals("failed, 0 left")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor does one that breaks off
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@brokenOff(1000)
+      </subjectX>
+      <testX>.equals("failed, 0 left")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

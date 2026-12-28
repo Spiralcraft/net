@@ -56,7 +56,30 @@ public class MultipartVariableMap
   { this.defaultPartEncoding=defaultPartEncoding;
   }
   
+  /**
+   * <p>Read the parts of a multipart stream into this map. Files go to
+   *   temporary files, which clear() deletes. When the stream can not be read
+   *   to its end, the map is cleared.
+   * </p>
+   */
   public void read(InputStream in,String contentType,int contentLength)
+    throws IOException
+  {
+    boolean complete=false;
+    try
+    {
+      readParts(in,contentType,contentLength);
+      complete=true;
+    }
+    finally
+    {
+      if (!complete)
+      { clear();
+      }
+    }
+  }
+
+  private void readParts(InputStream in,String contentType,int contentLength)
     throws IOException
   {
     MultipartParser parser=new MultipartParser
@@ -88,8 +111,9 @@ public class MultipartVariableMap
         
           File tempFile=File.createTempFile("upload",null);
           tempFiles.add(tempFile.toURI());
-          OutputStream out=new FileOutputStream(tempFile);
-          StreamUtil.copyRaw(contentIn, out, 8192);
+          try (OutputStream out=new FileOutputStream(tempFile))
+          { StreamUtil.copyRaw(contentIn, out, 8192);
+          }
           add(name+".temporaryURI",tempFile.toURI().toString());
           if (DEBUG)
           { log.fine("File: "+name+"="+partFilename+":"+tempFile.toURI());
