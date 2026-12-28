@@ -23,6 +23,8 @@
           </scm:Note>
           <scm:Note>Limit field count and size
           </scm:Note>
+          <scm:Note>Default content type when missing
+          </scm:Note>
         </notes>
         
         <path>source/spiralcraft/net

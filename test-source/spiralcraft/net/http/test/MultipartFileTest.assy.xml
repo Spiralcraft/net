@@ -108,5 +108,14 @@
       <testX>.equals("failed, 0 left")
       </testX>
     </test:Assertion>
+
+    <test:Assertion>
+      <name>a file without a type is taken for plain text
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@types()
+      </subjectX>
+      <testX>.equals("[text/plain, image/png]")
+      </testX>
+    </test:Assertion>
   </sequence>
 </test:TestGroup>

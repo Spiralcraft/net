@@ -50,6 +50,32 @@ public class MultipartFileCheck
   }
 
   /**
+   * <p>The types of two files of one name, the first of which gives none
+   * </p>
+   */
+  public static String types()
+    throws IOException
+  {
+    String part
+      ="--XX\r\n"
+      +"Content-Disposition: form-data; name=\"f\"; filename=\"a\"\r\n";
+    byte[] body
+      =bytes
+        (part+"\r\nx\r\n"
+        +part+"Content-Type: image/png\r\n\r\nx\r\n--XX--\r\n"
+        );
+    MultipartVariableMap map=new MultipartVariableMap();
+    map.read
+      (new ByteArrayInputStream(body)
+      ,"multipart/form-data; boundary=XX"
+      ,body.length
+      );
+    String ret=map.get("f.contentType").toString();
+    map.clear();
+    return ret;
+  }
+
+  /**
    * <p>An upload that ends too early: whether it fails, and how many files it
    *   leaves
    * </p>

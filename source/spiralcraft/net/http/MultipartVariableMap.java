@@ -137,7 +137,9 @@ public class MultipartVariableMap
           }
         
           add(name+".filename",partFilename);
-          add(name+".contentType",parser.getPartContentType());
+          String fileType=parser.getPartContentType();
+          // The type is optional, and this is its default: RFC 7578, 4.4
+          add(name+".contentType",fileType!=null?fileType:"text/plain");
           
         
           File tempFile=File.createTempFile("upload",null);
