@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
+import spiralcraft.net.http.FormTooLargeException;
 import spiralcraft.net.http.MultipartVariableMap;
 
 /**
@@ -67,6 +68,40 @@ public class MultipartFileCheck
     { ret="failed, ";
     }
     return ret+(count()-before)+" left";
+  }
+
+  /**
+   * <p>Two values of 5 bytes and a file of 8, where the values may have this
+   *   many bytes together: what is read, or "too large" and how many files
+   *   are left
+   * </p>
+   */
+  public static String values(int maxFormSize)
+    throws IOException
+  {
+    MultipartVariableMap map=new MultipartVariableMap();
+    map.setMaxFormSize(maxFormSize);
+    String value
+      ="\r\n--XX\r\n"
+      +"Content-Disposition: form-data; name=\"v\"\r\n"
+      +"\r\n"
+      +"value";
+    byte[] body=bytes(HEAD+value+value+"\r\n--XX--\r\n");
+    int before=count();
+    try
+    {
+      map.read
+        (new ByteArrayInputStream(body)
+        ,"multipart/form-data; boundary=XX"
+        ,body.length
+        );
+    }
+    catch (FormTooLargeException x)
+    { return "too large, "+(count()-before)+" left";
+    }
+    String ret=map.get("v").size()+" values";
+    map.clear();
+    return ret;
   }
 
   private static byte[] bytes(String text)

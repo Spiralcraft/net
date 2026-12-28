@@ -23,8 +23,16 @@
           </scm:Note>
         </notes>
         
-        <path>source/spiralcraft/net/http/MultipartVariableMap.java
+        <path>source/spiralcraft/net/http
         </path>
+        
+        <resources>
+          <URI>MultipartVariableMap.java
+          </URI>
+          <URI>FormTooLargeException.java
+          </URI>
+        
+        </resources>
 
       </scm:Change>
 

@@ -2,7 +2,7 @@
   xmlns:test="class:/spiralcraft/test/"
   xmlns:ht="class:/spiralcraft/net/http/test/"
   >
-  <name>spiralcraft.net.http temporary files of an upload
+  <name>spiralcraft.net.http files and values of an upload
   </name>
 
   <!-- A failed assertion fails the run, and so the build -->
@@ -34,6 +34,33 @@
       <subjectX>[@ht:MultipartFileCheck].@brokenOff(1000)
       </subjectX>
       <testX>.equals("failed, 0 left")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>values of the largest size are read, and a file does not count
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@values(10)
+      </subjectX>
+      <testX>.equals("2 values")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>larger ones are refused, and leave no file
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@values(9)
+      </subjectX>
+      <testX>.equals("too large, 0 left")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>there is no limit unless one is set
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@values(0)
+      </subjectX>
+      <testX>.equals("2 values")
       </testX>
     </test:Assertion>
   </sequence>

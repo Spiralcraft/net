@@ -1,5 +1,6 @@
 package spiralcraft.net.http;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -26,6 +27,8 @@ public class MultipartVariableMap
   
   private LinkedList<URI> tempFiles=new LinkedList<URI>();
   private String defaultPartEncoding="UTF-8";
+  private long maxFormSize;
+  private long formSize;
 
   /**
    * Create an empty MultipartVariableMap
@@ -56,6 +59,15 @@ public class MultipartVariableMap
   { this.defaultPartEncoding=defaultPartEncoding;
   }
   
+  /**
+   * <p>The most bytes that the values which are not files, and so are held in
+   *   memory, may have together. No limit if 0, the default.
+   * </p>
+   */
+  public void setMaxFormSize(long maxFormSize)
+  { this.maxFormSize=maxFormSize;
+  }
+
   /**
    * <p>Read the parts of a multipart stream into this map. Files go to
    *   temporary files, which clear() deletes. When the stream can not be read
@@ -126,7 +138,7 @@ public class MultipartVariableMap
       else
       { 
         String partContentType=parser.getPartContentType();
-        byte[] bytes=StreamUtil.readBytes(contentIn);
+        byte[] bytes=readValue(contentIn);
         
         String content
           =partContentType!=null
@@ -142,6 +154,23 @@ public class MultipartVariableMap
     }
   }
   
+  private byte[] readValue(InputStream in)
+    throws IOException
+  {
+    ByteArrayOutputStream out=new ByteArrayOutputStream();
+    byte[] buffer=new byte[8192];
+    int count;
+    while ((count=in.read(buffer,0,buffer.length))>=0)
+    {
+      formSize+=count;
+      if (maxFormSize>0 && formSize>maxFormSize)
+      { throw new FormTooLargeException(maxFormSize);
+      }
+      out.write(buffer,0,count);
+    }
+    return out.toByteArray();
+  }
+
   @Override
   public void clear()
   { 
