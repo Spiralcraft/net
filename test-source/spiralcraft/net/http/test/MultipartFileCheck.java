@@ -22,6 +22,11 @@ public class MultipartFileCheck
     +"Content-Type: text/plain\r\n"
     +"\r\n"
     +"the file";
+  private static final String VALUE
+    ="\r\n--XX\r\n"
+    +"Content-Disposition: form-data; name=\"v\"\r\n"
+    +"\r\n"
+    +"value";
 
   /**
    * <p>A complete upload: its file is there with its content, and is gone when
@@ -71,22 +76,54 @@ public class MultipartFileCheck
   }
 
   /**
-   * <p>Two values of 5 bytes and a file of 8, where the values may have this
-   *   many bytes together: what is read, or "too large" and how many files
+   * <p>A file, and a value whose part has headers of this size, with the line
+   *   ends: what happens, and how many files are left
+   * </p>
+   */
+  public static String headers(int size)
+    throws IOException
+  {
+    String first="Content-Disposition: form-data; name=\"v\"\r\n";
+    int rest=size-first.length()-2;
+    StringBuilder headers=new StringBuilder(first);
+    while (rest>0)
+    {
+      // Lines of up to 100 bytes, and none too short to be one
+      int length=rest>=110?100:rest;
+      headers.append("X: ").append("h".repeat(length-5)).append("\r\n");
+      rest-=length;
+    }
+    return read
+      (HEAD+"\r\n--XX\r\n"+headers+"\r\nvalue\r\n--XX--\r\n",0,0);
+  }
+
+  /**
+   * <p>A file and two values, where this many parts are accepted
+   * </p>
+   */
+  public static String fields(int maxFormFields)
+    throws IOException
+  { return read(HEAD+VALUE+VALUE+"\r\n--XX--\r\n",0,maxFormFields);
+  }
+
+  /**
+   * <p>Two values of 5 bytes and a file of 8, where the values and the headers
+   *   of all three may have this many bytes together: what is read, or "too large" and how many files
    *   are left
    * </p>
    */
   public static String values(int maxFormSize)
     throws IOException
   {
+    return read(HEAD+VALUE+VALUE+"\r\n--XX--\r\n",maxFormSize,0);
+  }
+
+  private static String read(String text,int maxFormSize,int maxFormFields)
+  {
     MultipartVariableMap map=new MultipartVariableMap();
     map.setMaxFormSize(maxFormSize);
-    String value
-      ="\r\n--XX\r\n"
-      +"Content-Disposition: form-data; name=\"v\"\r\n"
-      +"\r\n"
-      +"value";
-    byte[] body=bytes(HEAD+value+value+"\r\n--XX--\r\n");
+    map.setMaxFormFields(maxFormFields);
+    byte[] body=bytes(text);
     int before=count();
     try
     {
@@ -98,6 +135,9 @@ public class MultipartFileCheck
     }
     catch (FormTooLargeException x)
     { return "too large, "+(count()-before)+" left";
+    }
+    catch (IOException x)
+    { return "failed, "+(count()-before)+" left";
     }
     String ret=map.get("v").size()+" values";
     map.clear();

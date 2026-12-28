@@ -59,6 +59,45 @@ public class VariableMap
   }
 
   /**
+   * <p>Construct a Variable map from a form that a client sent, unless it has
+   *   too many fields
+   * </p>
+   *
+   * @param maxFields The most fields accepted, or 0 for no limit
+   */
+  public static final VariableMap fromUrlEncodedForm
+    (String encodedForm,int maxFields)
+    throws FormTooLargeException
+  {
+    checkFieldCount(encodedForm,maxFields);
+    return fromUrlEncodedString(encodedForm);
+  }
+
+  /**
+   * <p>Refuse a URL encoded form which has too many fields, before it is
+   *   parsed, since each field takes far more memory than its text. One
+   *   without a value counts.
+   * </p>
+   *
+   * @param maxFields The most fields accepted, or 0 for no limit
+   */
+  public static final void checkFieldCount(String encodedForm,int maxFields)
+    throws FormTooLargeException
+  {
+    if (maxFields<=0 || encodedForm==null)
+    { return;
+    }
+    int count=1;
+    int pos=-1;
+    while ((pos=encodedForm.indexOf('&',pos+1))>=0)
+    {
+      if (++count>maxFields)
+      { throw FormTooLargeException.tooManyFields(maxFields);
+      }
+    }
+  }
+
+  /**
    * <p>Construct a Variable map using a standard Map from String keys to
    *  String arrays of values.
    * </p>

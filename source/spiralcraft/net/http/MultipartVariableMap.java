@@ -25,10 +25,13 @@ public class MultipartVariableMap
     =ClassLog.getInstance(MultipartVariableMap.class);
   
   
+  private static final int MAX_PART_HEADER_SIZE=16384;
+
   private LinkedList<URI> tempFiles=new LinkedList<URI>();
   private String defaultPartEncoding="UTF-8";
   private long maxFormSize;
   private long formSize;
+  private int maxFormFields;
 
   /**
    * Create an empty MultipartVariableMap
@@ -60,12 +63,22 @@ public class MultipartVariableMap
   }
   
   /**
-   * <p>The most bytes that the values which are not files, and so are held in
-   *   memory, may have together. No limit if 0, the default.
+   * <p>The most bytes that what is held in memory may have together: the
+   *   values which are not files, and the headers of all parts, which give the
+   *   names. No limit if 0, the default.
    * </p>
    */
   public void setMaxFormSize(long maxFormSize)
   { this.maxFormSize=maxFormSize;
+  }
+
+  /**
+   * <p>The most parts, values and files, that are accepted. No limit if 0, the
+   *   default.
+   * </p>
+   */
+  public void setMaxFormFields(int maxFormFields)
+  { this.maxFormFields=maxFormFields;
   }
 
   /**
@@ -97,9 +110,15 @@ public class MultipartVariableMap
     MultipartParser parser=new MultipartParser
       (in,contentType,contentLength,defaultPartEncoding);
     parser.setQuotableChars("\\\"");
-//    int partNum=0;
+    parser.setMaxHeaderSize(MAX_PART_HEADER_SIZE);
+    int partCount=0;
     while (parser.nextPart())
     {
+      if (maxFormFields>0 && ++partCount>maxFormFields)
+      { throw FormTooLargeException.tooManyFields(maxFormFields);
+      }
+      addFormSize(parser.getHeaderSize());
+
       String name=parser.getPartName();      
       InputStream contentIn=parser.getInputStream();
       
@@ -148,9 +167,6 @@ public class MultipartVariableMap
 //        log.fine(name+"="+content);
         add(name,content);
       }
-
-//      partNum++;
-      
     }
   }
   
@@ -162,13 +178,19 @@ public class MultipartVariableMap
     int count;
     while ((count=in.read(buffer,0,buffer.length))>=0)
     {
-      formSize+=count;
-      if (maxFormSize>0 && formSize>maxFormSize)
-      { throw new FormTooLargeException(maxFormSize);
-      }
+      addFormSize(count);
       out.write(buffer,0,count);
     }
     return out.toByteArray();
+  }
+
+  private void addFormSize(int count)
+    throws FormTooLargeException
+  {
+    formSize+=count;
+    if (maxFormSize>0 && formSize>maxFormSize)
+    { throw new FormTooLargeException(maxFormSize);
+    }
   }
 
   @Override

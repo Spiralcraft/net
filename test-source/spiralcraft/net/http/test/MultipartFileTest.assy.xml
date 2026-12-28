@@ -38,9 +38,9 @@
     </test:Assertion>
 
     <test:Assertion>
-      <name>values of the largest size are read, and a file does not count
+      <name>values, with 176 bytes of headers, of the largest size are read, and a file does not count
       </name>
-      <subjectX>[@ht:MultipartFileCheck].@values(10)
+      <subjectX>[@ht:MultipartFileCheck].@values(186)
       </subjectX>
       <testX>.equals("2 values")
       </testX>
@@ -49,7 +49,7 @@
     <test:Assertion>
       <name>larger ones are refused, and leave no file
       </name>
-      <subjectX>[@ht:MultipartFileCheck].@values(9)
+      <subjectX>[@ht:MultipartFileCheck].@values(185)
       </subjectX>
       <testX>.equals("too large, 0 left")
       </testX>
@@ -61,6 +61,51 @@
       <subjectX>[@ht:MultipartFileCheck].@values(0)
       </subjectX>
       <testX>.equals("2 values")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>headers alone can be too large
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@values(100)
+      </subjectX>
+      <testX>.equals("too large, 0 left")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the largest number of parts is read
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@fields(3)
+      </subjectX>
+      <testX>.equals("2 values")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one part more is refused, and leaves no file
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@fields(2)
+      </subjectX>
+      <testX>.equals("too large, 0 left")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a part can have 16384 bytes of headers
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@headers(16384)
+      </subjectX>
+      <testX>.equals("1 values")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and not one more
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@headers(16385)
+      </subjectX>
+      <testX>.equals("failed, 0 left")
       </testX>
     </test:Assertion>
   </sequence>

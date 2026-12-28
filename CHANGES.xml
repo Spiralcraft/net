@@ -21,17 +21,22 @@
         <notes>
           <scm:Note>Clean up after file upload
           </scm:Note>
+          <scm:Note>Limit field count and size
+          </scm:Note>
         </notes>
         
-        <path>source/spiralcraft/net/http
+        <path>source/spiralcraft/net
         </path>
         
         <resources>
-          <URI>MultipartVariableMap.java
+          <URI>http/MultipartVariableMap.java
           </URI>
-          <URI>FormTooLargeException.java
+          <URI>http/VariableMap.java
           </URI>
-        
+          <URI>http/FormTooLargeException.java
+          </URI>
+          <URI>mime/MultipartParser.java
+          </URI>
         </resources>
 
       </scm:Change>

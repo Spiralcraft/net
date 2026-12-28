@@ -55,6 +55,8 @@ public class MultipartParser
   private int _count;
   private String _separator;
   private byte[] sepBuff=new byte[2];
+  private int _maxHeaderSize;
+  private int _headerSize;
   
   public MultipartParser(InputStream in,String contentType,int contentLength,String defaultPartEncoding)
     throws IOException
@@ -109,6 +111,23 @@ public class MultipartParser
   { this.quotableChars=quotableChars;
   }
   
+  /**
+   * <p>The size over which the headers of one part are refused, about in
+   *   bytes. No limit if 0, the default.
+   * </p>
+   */
+  public void setMaxHeaderSize(int maxHeaderSize)
+  { _maxHeaderSize=maxHeaderSize;
+  }
+
+  /**
+   * <p>The size of the headers of the current part, with their line ends
+   * </p>
+   */
+  public int getHeaderSize()
+  { return _headerSize;
+  }
+
   public void resolveContentType()
   { _separator=_contentType.substring(_contentType.indexOf("boundary=")+9);
   }
@@ -256,19 +275,29 @@ public class MultipartParser
   {
     _headers=new MimeHeaderMap();
     _headers.setQuotableChars(quotableChars);
+    _headerSize=0;
     
     // Read Headers
     StringBuilder header=new StringBuilder();
     while (true)
     {
+      int maxLength=_contentLength-_count;
+      if (_maxHeaderSize>0)
+      { maxLength=Math.min(maxLength,_maxHeaderSize-_headerSize+1);
+      }
       String line
-        =StreamUtil.readUntilEOL
-          (_in,null,_contentLength-_count,defaultPartEncoding);
+        =StreamUtil.readUntilEOL(_in,null,maxLength,defaultPartEncoding);
       
       if (DEBUG)
       { log.fine("line ("+(line.length()+2)+"): "+line);
       }
       _count+=line.length()+2;
+      _headerSize+=line.length()+2;
+      if (_maxHeaderSize>0 && _headerSize>_maxHeaderSize)
+      { 
+        throw new IOException
+          ("The headers of a part are over "+_maxHeaderSize+" bytes");
+      }
 
       if (line.length()==0)
       {
