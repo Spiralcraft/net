@@ -117,5 +117,14 @@
       <testX>.equals("[text/plain, image/png]")
       </testX>
     </test:Assertion>
+
+    <test:Assertion>
+      <name>the location of a file comes from the server alone
+      </name>
+      <subjectX>[@ht:MultipartFileCheck].@locations()
+      </subjectX>
+      <testX>.equals("server, server, server server, none, [a, temporaryURI]")
+      </testX>
+    </test:Assertion>
   </sequence>
 </test:TestGroup>

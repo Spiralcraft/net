@@ -27,11 +27,28 @@ public class MultipartVariableMap
   
   private static final int MAX_PART_HEADER_SIZE=16384;
 
+  private static final String LOCATION_SUFFIX=".temporaryURI";
+
   private LinkedList<URI> tempFiles=new LinkedList<URI>();
   private String defaultPartEncoding="UTF-8";
   private long maxFormSize;
   private long formSize;
   private int maxFormFields;
+
+  /**
+   * <p>Remove the values which are named like the location of an uploaded file
+   *   from a form that a client sent and that has no files, so that a location
+   *   always comes from this class. A multipart form leaves them out when it
+   *   is read.
+   * </p>
+   */
+  public static void removeLocations(VariableMap form)
+  { form.keySet().removeIf(name -> isLocation(name));
+  }
+
+  private static boolean isLocation(String name)
+  { return name!=null && name.endsWith(LOCATION_SUFFIX);
+  }
 
   /**
    * Create an empty MultipartVariableMap
@@ -147,7 +164,7 @@ public class MultipartVariableMap
           try (OutputStream out=new FileOutputStream(tempFile))
           { StreamUtil.copyRaw(contentIn, out, 8192);
           }
-          add(name+".temporaryURI",tempFile.toURI().toString());
+          add(name+LOCATION_SUFFIX,tempFile.toURI().toString());
           if (DEBUG)
           { log.fine("File: "+name+"="+partFilename+":"+tempFile.toURI());
           }
@@ -167,7 +184,10 @@ public class MultipartVariableMap
           :new String(bytes,defaultPartEncoding)
           ;
 //        log.fine(name+"="+content);
-        add(name,content);
+        // Only a file has a location, and it is the server that gives it
+        if (!isLocation(name))
+        { add(name,content);
+        }
       }
     }
   }

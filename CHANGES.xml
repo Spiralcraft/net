@@ -25,6 +25,8 @@
           </scm:Note>
           <scm:Note>Default content type when missing
           </scm:Note>
+          <scm:Note>File upload hardening
+          </scm:Note>
         </notes>
         
         <path>source/spiralcraft/net

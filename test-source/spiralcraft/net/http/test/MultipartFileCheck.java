@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 
 import spiralcraft.net.http.FormTooLargeException;
 import spiralcraft.net.http.MultipartVariableMap;
+import spiralcraft.net.http.VariableMap;
 
 /**
  * <p>For MultipartFileTest.assy.xml: reads an upload of one file, and tells
@@ -47,6 +48,52 @@ public class MultipartFileCheck
     String ret=file.length()+" bytes, ";
     map.clear();
     return ret+(file.exists()?"left":"deleted");
+  }
+
+  /**
+   * <p>Forms in which the client names a location: before a file and after it,
+   *   without a file, and in a form that is not multipart. Gives what is left
+   *   of each: "server" for the location of the file.
+   * </p>
+   */
+  public static String locations()
+    throws IOException
+  {
+    String forged
+      ="--XX\r\nContent-Disposition: form-data; name=\"f.temporaryURI\"\r\n"
+      +"\r\nfile:/forged\r\n";
+    String file
+      ="--XX\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a\"\r\n"
+      +"\r\nx\r\n";
+    VariableMap form
+      =VariableMap.fromUrlEncodedString
+        ("a=1&f.temporaryURI=file%3A%2Fforged&f.temporaryURI=x&temporaryURI=2");
+    MultipartVariableMap.removeLocations(form);
+    return locations(forged+file)+", "+locations(file+forged)+", "
+      +locations(file+file)+", "+locations(forged)+", "+form.keySet();
+  }
+
+  private static String locations(String parts)
+    throws IOException
+  {
+    byte[] body=bytes(parts+"--XX--\r\n");
+    MultipartVariableMap map=new MultipartVariableMap();
+    map.read
+      (new ByteArrayInputStream(body)
+      ,"multipart/form-data; boundary=XX"
+      ,body.length
+      );
+    String ret="none";
+    if (map.get("f.temporaryURI")!=null)
+    {
+      ret="";
+      for (String location:map.get("f.temporaryURI"))
+      { ret+=new File(URI.create(location)).exists()?"server ":location+" ";
+      }
+      ret=ret.trim();
+    }
+    map.clear();
+    return ret;
   }
 
   /**
